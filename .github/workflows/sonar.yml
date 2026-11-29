@@ -1,0 +1,54 @@
+# Analisis SonarCloud del componente de usuarios y autenticacion (subsonic-users-auth).
+# Ejecuta los tests con cobertura en Python 3.11 y envia el analisis a SonarQube Cloud.
+name: SonarCloud Users-Auth
+
+on:
+  # Se dispara al subir codigo a las ramas principales y al abrir/actualizar un PR.
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  sonarqube:
+    name: Analisis SonarCloud (subsonic-users-auth)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # necesario para decorar los pull requests con el resultado del analisis
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: backend/components/subsonic-users-auth
+    steps:
+      # fetch-depth: 0 -> historial completo para el calculo de autores (blame/SCM)
+      - name: Obtener el codigo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias del componente
+        run: |
+          python -m pip install --upgrade pip
+          pip install coverage
+          pip install -e '.[test]'
+
+      - name: Ejecutar tests con cobertura
+        run: coverage run -m pytest
+
+      - name: Generar informe de cobertura (coverage.xml)
+        run: coverage xml
+
+      - name: Enviar analisis a SonarCloud
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
