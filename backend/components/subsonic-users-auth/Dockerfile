@@ -6,7 +6,8 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /app
 
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir ".[test]"
+# --only-binary :all: evita ejecutar scripts de setup de paquetes (docker:S8541)
+RUN pip install --no-cache-dir --only-binary :all: ".[test]"
 
 COPY app ./app
 COPY main.py ./main.py
