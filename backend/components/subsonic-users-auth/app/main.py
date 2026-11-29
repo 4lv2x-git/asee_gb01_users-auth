@@ -17,11 +17,13 @@ from app.db.seed import seed_admin
 async def lifespan(app: FastAPI):
     settings = get_settings()
     configure_logging()
-    await init_db(settings)
-    await ensure_indexes()
-    await seed_admin(settings)
-    yield
-    await close_db()
+    try:
+        await init_db(settings)
+        await ensure_indexes()
+        await seed_admin(settings)
+        yield
+    finally:
+        await close_db()
 
 
 def create_app() -> FastAPI:
