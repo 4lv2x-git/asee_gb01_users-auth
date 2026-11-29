@@ -12,6 +12,10 @@ COPY app ./app
 COPY main.py ./main.py
 COPY scripts ./scripts
 
+# Ejecutar la aplicacion con un usuario sin privilegios (docker:S6471)
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+USER appuser
+
 EXPOSE 8000
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
