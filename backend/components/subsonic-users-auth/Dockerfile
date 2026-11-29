@@ -5,8 +5,10 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-COPY pyproject.toml ./
-RUN pip install --no-cache-dir ".[test]"
+COPY pyproject.toml requirements.lock.txt ./
+# Dependencias con versiones fijadas y verificadas por hash (docker:S8544)
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock.txt \
+    && pip install --no-cache-dir --no-deps .
 
 COPY app ./app
 COPY main.py ./main.py
